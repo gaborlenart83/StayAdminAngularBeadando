@@ -1,0 +1,9 @@
+<div
+  class="stat-card"
+  [class.clickable]="clickable"
+  [class.active]="active"
+  (click)="onCardClick()"
+>
+  <span class="stat-title">{{ title }}</span>
+  <strong class="stat-value">{{ value }}</strong>
+</div>

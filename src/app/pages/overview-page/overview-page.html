@@ -1,0 +1,106 @@
+<div class="page-header">
+  <h1>Áttekintés</h1>
+</div>
+
+@if (errorMessage) {
+  <div class="alert-error">{{ errorMessage }}</div>
+}
+
+<!-- Szálláshely kiválasztása -->
+<div class="card">
+  @if (loadingProperties) {
+    <p class="empty-state">Szálláshelyek betöltése...</p>
+  } @else if (properties.length === 0) {
+    <p class="empty-state">Még nincs rögzített szálláshely a rendszerben.</p>
+  } @else {
+    <div class="form-group" style="margin-bottom: 0; max-width: 480px;">
+      <label for="propertySelect">Szálláshely kiválasztása</label>
+      <select
+        id="propertySelect"
+        [(ngModel)]="selectedPropertyId"
+        (ngModelChange)="loadOverview()"
+      >
+        @for (prop of properties; track prop.id) {
+          <option [value]="prop.id">{{ prop.name }} ({{ prop.location }})</option>
+        }
+      </select>
+    </div>
+  }
+</div>
+
+@if (loadingOverview) {
+  <div class="card">
+    <p class="empty-state">Áttekintő adatok betöltése...</p>
+  </div>
+} @else if (overview) {
+  <!-- Napi statisztikák (3 db StatCard komponens) -->
+  <div class="overview-stats">
+    <app-stat-card title="Mai foglalások" [value]="overview.today.booked"></app-stat-card>
+    <app-stat-card title="Mai érkezések" [value]="overview.today.checkIns"></app-stat-card>
+    <app-stat-card title="Mai távozások" [value]="overview.today.checkOuts"></app-stat-card>
+  </div>
+
+  <!-- Legutóbbi foglalások és Közelgő érkezések -->
+  <div class="overview-grid">
+    <!-- Bal oldal: Legutóbbi foglalások -->
+    <div class="card">
+      <h2 class="section-title">Legutóbbi foglalások</h2>
+
+      @if (overview.recentBookings.length === 0) {
+        <p class="empty-state">Ehhez a szálláshelyhez még nem érkezett foglalás.</p>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Azonosító</th>
+                <th>Vendég</th>
+                <th>Szálláshely</th>
+                <th>Érkezés</th>
+                <th>Távozás</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (b of overview.recentBookings; track b.id) {
+                <tr>
+                  <td style="font-weight: 600;">#{{ b.id }}</td>
+                  <td>{{ b.guestName }}</td>
+                  <td>{{ b.propertyName }}</td>
+                  <td>{{ b.start | date:'yyyy.MM.dd.' }}</td>
+                  <td>{{ b.end | date:'yyyy.MM.dd.' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+    <!-- Jobb oldal: Közelgő érkezések (2 napon belül) -->
+    <div class="card">
+      <h2 class="section-title">Közelgő érkezések</h2>
+
+      @if (overview.upcomingCheckIns.length === 0) {
+        <p class="empty-state">Nincs közelgő érkezés a következő 2 napban.</p>
+      } @else {
+        <div class="upcoming-list">
+          @for (item of overview.upcomingCheckIns; track $index) {
+            <div class="upcoming-item">
+              <img
+                class="upcoming-thumb"
+                [src]="item.imageUrl || 'https://placehold.co/70x50?text=Kép'"
+                [alt]="item.propertyName"
+              />
+              <div class="upcoming-info">
+                <div class="guest-name">{{ item.guestName }}</div>
+                <div class="arrival-meta">
+                  {{ item.date | date:'yyyy.MM.dd.' }} – {{ item.propertyName }}
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,156 @@
+<div class="page-header">
+  <h1>{{ isEditMode ? 'Szálláshely szerkesztése' : 'Új szálláshely' }}</h1>
+</div>
+
+@if (errorMessage) {
+  <div class="alert-error">{{ errorMessage }}</div>
+}
+
+@if (loading) {
+  <div class="card">
+    <p style="color: #6b7280;">Szálláshely adatainak betöltése...</p>
+  </div>
+} @else {
+  <form [formGroup]="propertyForm" (ngSubmit)="onSubmit()">
+    <div class="form-grid">
+      <!-- Bal oszlop: Szálláshely alapadatai -->
+      <div class="card">
+        <div class="form-group">
+          <label for="name">Név *</label>
+          <input id="name" type="text" formControlName="name" />
+          @if (propertyForm.controls.name.touched && propertyForm.controls.name.invalid) {
+            <span class="error-text">A szálláshely neve kötelező!</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="location">Város *</label>
+          <input id="location" type="text" formControlName="location" />
+          @if (propertyForm.controls.location.touched && propertyForm.controls.location.invalid) {
+            <span class="error-text">A város megadása kötelező!</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="address">Cím *</label>
+          <input id="address" type="text" formControlName="address" />
+          @if (propertyForm.controls.address.touched && propertyForm.controls.address.invalid) {
+            <span class="error-text">A cím megadása kötelező!</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="category">Kategória *</label>
+          <select id="category" formControlName="category">
+            <option value="">Válassz kategóriát...</option>
+            @for (cat of categories; track cat.value) {
+              <option [value]="cat.value">{{ cat.label }}</option>
+            }
+          </select>
+          @if (propertyForm.controls.category.touched && propertyForm.controls.category.invalid) {
+            <span class="error-text">A kategória kiválasztása kötelező!</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="description">Leírás</label>
+          <textarea id="description" rows="4" formControlName="description"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="imageUrl">Kép URL</label>
+          <input
+            id="imageUrl"
+            type="text"
+            placeholder="https://..."
+            formControlName="imageUrl"
+            (input)="imageError = false"
+          />
+        </div>
+      </div>
+
+      <!-- Jobb oszlop: Kép előnézet, Szobák árazása és Gombok -->
+      <div>
+        <div class="card">
+          <div class="preview-box">
+            @if (propertyForm.controls.imageUrl.value && !imageError) {
+              <img
+                class="preview-img"
+                [src]="propertyForm.controls.imageUrl.value"
+                alt="Szálláshely előnézet"
+                (error)="imageError = true"
+              />
+            } @else {
+              <span class="preview-placeholder">
+                {{ imageError ? 'A megadott URL-ről nem tölthető be kép' : 'Kép előnézet (add meg a Kép URL-t)' }}
+              </span>
+            }
+          </div>
+        </div>
+
+        <div class="card" formGroupName="roomPrices">
+          <h3 style="margin-bottom: 0.75rem; font-size: 1.05rem;">Szobák</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Név</th>
+                  <th>Férőhely</th>
+                  <th>Ár / éj (Ft) *</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Standard szoba</td>
+                  <td>2</td>
+                  <td>
+                    <input type="number" min="0" formControlName="Standard" />
+                    @if (
+                      propertyForm.controls.roomPrices.controls.Standard.touched &&
+                      propertyForm.controls.roomPrices.controls.Standard.invalid
+                    ) {
+                      <span class="error-text">Legalább 0 Ft!</span>
+                    }
+                  </td>
+                </tr>
+                <tr>
+                  <td>Superior szoba</td>
+                  <td>3</td>
+                  <td>
+                    <input type="number" min="0" formControlName="Superior" />
+                    @if (
+                      propertyForm.controls.roomPrices.controls.Superior.touched &&
+                      propertyForm.controls.roomPrices.controls.Superior.invalid
+                    ) {
+                      <span class="error-text">Legalább 0 Ft!</span>
+                    }
+                  </td>
+                </tr>
+                <tr>
+                  <td>Családi szoba</td>
+                  <td>4</td>
+                  <td>
+                    <input type="number" min="0" formControlName="Family" />
+                    @if (
+                      propertyForm.controls.roomPrices.controls.Family.touched &&
+                      propertyForm.controls.roomPrices.controls.Family.invalid
+                    ) {
+                      <span class="error-text">Legalább 0 Ft!</span>
+                    }
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a routerLink="/properties" class="btn">Mégse</a>
+          <button type="submit" class="btn btn-primary" [disabled]="propertyForm.invalid || saving">
+            {{ saving ? 'Mentés...' : 'Mentés' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+}

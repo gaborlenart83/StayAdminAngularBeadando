@@ -1,0 +1,31 @@
+<div class="login-wrapper">
+  <div class="card login-card">
+    <h2 style="margin-bottom: 1.25rem; text-align: center;">StayAdmin Bejelentkezés</h2>
+
+    @if (errorMessage) {
+      <div class="alert-error">{{ errorMessage }}</div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="username">Felhasználónév</label>
+        <input id="username" type="text" formControlName="username" placeholder="Admin" />
+        @if (loginForm.controls.username.touched && loginForm.controls.username.invalid) {
+          <span class="error-text">A felhasználónév megadása kötelező!</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">Jelszó</label>
+        <input id="password" type="password" formControlName="password" placeholder="••••" />
+        @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+          <span class="error-text">A jelszó megadása kötelező!</span>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;" [disabled]="loginForm.invalid || loading">
+        {{ loading ? 'Belépés...' : 'Bejelentkezés' }}
+      </button>
+    </form>
+  </div>
+</div>

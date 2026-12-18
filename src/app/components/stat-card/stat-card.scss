@@ -1,0 +1,38 @@
+.stat-card {
+  background: #ffffff;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 1.25rem 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  text-align: center;
+  transition: border-color 0.15s, transform 0.15s;
+
+  &.clickable {
+    cursor: pointer;
+
+    &:hover {
+      border-color: #93c5fd;
+    }
+  }
+
+  &.active {
+    border-color: #2563eb;
+    background-color: #eff6ff;
+  }
+}
+
+.stat-title {
+  display: block;
+  font-size: 0.9rem;
+  color: #4b5563;
+  margin-bottom: 0.4rem;
+  font-weight: 500;
+}
+
+.stat-value {
+  display: block;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.1;
+}

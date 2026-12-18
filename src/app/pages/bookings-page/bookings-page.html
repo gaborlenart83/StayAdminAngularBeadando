@@ -1,0 +1,134 @@
+<div class="page-header">
+  <h1>Foglalások</h1>
+</div>
+
+@if (errorMessage) {
+  <div class="alert-error">{{ errorMessage }}</div>
+}
+
+<!-- Összefoglaló kártyák (@Input és @Output használatával) -->
+<div class="stats-grid">
+  <app-stat-card
+    title="Összes foglalás"
+    [value]="bookings.length"
+    [clickable]="true"
+    [active]="statusFilter === 'ALL'"
+    (selected)="setFilter('ALL')"
+  ></app-stat-card>
+
+  <app-stat-card
+    title="Függőben"
+    [value]="pendingCount"
+    [clickable]="true"
+    [active]="statusFilter === EBookingStatus.Pending"
+    (selected)="setFilter(EBookingStatus.Pending)"
+  ></app-stat-card>
+
+  <app-stat-card
+    title="Visszaigazolt"
+    [value]="confirmedCount"
+    [clickable]="true"
+    [active]="statusFilter === EBookingStatus.Confirmed"
+    (selected)="setFilter(EBookingStatus.Confirmed)"
+  ></app-stat-card>
+
+  <app-stat-card
+    title="Lemondva"
+    [value]="cancelledCount"
+    [clickable]="true"
+    [active]="statusFilter === EBookingStatus.Cancelled"
+    (selected)="setFilter(EBookingStatus.Cancelled)"
+  ></app-stat-card>
+</div>
+
+<!-- Státusz szűrő gombok -->
+<div class="filter-buttons">
+  <button
+    type="button"
+    class="btn"
+    [class.active-filter]="statusFilter === 'ALL'"
+    (click)="setFilter('ALL')"
+  >
+    Összes
+  </button>
+  <button
+    type="button"
+    class="btn"
+    [class.active-filter]="statusFilter === EBookingStatus.Pending"
+    (click)="setFilter(EBookingStatus.Pending)"
+  >
+    Függőben
+  </button>
+  <button
+    type="button"
+    class="btn"
+    [class.active-filter]="statusFilter === EBookingStatus.Confirmed"
+    (click)="setFilter(EBookingStatus.Confirmed)"
+  >
+    Visszaigazolt
+  </button>
+  <button
+    type="button"
+    class="btn"
+    [class.active-filter]="statusFilter === EBookingStatus.Cancelled"
+    (click)="setFilter(EBookingStatus.Cancelled)"
+  >
+    Lemondva
+  </button>
+</div>
+
+<!-- Foglalások táblázata -->
+<div class="card">
+  @if (loading) {
+    <p class="empty-state">Foglalások betöltése...</p>
+  } @else if (filteredBookings.length === 0) {
+    <p class="empty-state">Nincs megjeleníthető foglalás a kiválasztott szűrővel.</p>
+  } @else {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Vendég</th>
+            <th>Szálláshely</th>
+            <th>Érkezés</th>
+            <th>Távozás</th>
+            <th>Státusz</th>
+            <th style="text-align: right;">Műveletek</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of filteredBookings; track b.id) {
+            <tr>
+              <td style="font-weight: 600;">{{ b.guestName }}</td>
+              <td>{{ b.propertyName }}</td>
+              <td>{{ b.start | date:'yyyy.MM.dd.' }}</td>
+              <td>{{ b.end | date:'yyyy.MM.dd.' }}</td>
+              <td>
+                <span
+                  class="status-badge"
+                  [class.pending]="b.status === EBookingStatus.Pending"
+                  [class.confirmed]="b.status === EBookingStatus.Confirmed"
+                  [class.cancelled]="b.status === EBookingStatus.Cancelled"
+                >
+                  {{ getStatusLabel(b.status) }}
+                </span>
+              </td>
+              <td class="actions-cell">
+                @if (b.status === EBookingStatus.Pending) {
+                  <button type="button" class="btn btn-success" (click)="onConfirm(b)">
+                    Visszaigazolás
+                  </button>
+                }
+                @if (b.status === EBookingStatus.Pending || b.status === EBookingStatus.Confirmed) {
+                  <button type="button" class="btn btn-danger" (click)="onCancel(b)">
+                    Lemondás
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,74 @@
+<div class="page-header">
+  <h1>Szálláshelyek</h1>
+  <a routerLink="/properties/new" class="btn btn-primary">+ Új szálláshely</a>
+</div>
+
+@if (errorMessage) {
+  <div class="alert-error">{{ errorMessage }}</div>
+}
+
+<!-- Keresés és Kategória szűrő -->
+<div class="card filter-bar">
+  <div class="filter-item search-input">
+    <input
+      type="text"
+      placeholder="Keresés név alapján..."
+      [(ngModel)]="searchName"
+      (input)="loadProperties()"
+    />
+  </div>
+
+  <div class="filter-item category-select">
+    <select [(ngModel)]="selectedCategory" (change)="loadProperties()">
+      <option value="">Összes kategória</option>
+      @for (cat of categories; track cat.value) {
+        <option [value]="cat.value">{{ cat.label }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+<!-- Szálláshelyek táblázata -->
+<div class="card">
+  @if (loading) {
+    <p class="empty-state">Szálláshelyek betöltése...</p>
+  } @else if (properties.length === 0) {
+    <p class="empty-state">Nincs a keresési feltételeknek megfelelő szálláshely.</p>
+  } @else {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Kép</th>
+            <th>Név</th>
+            <th>Város</th>
+            <th>Kategória</th>
+            <th style="text-align: right;">Műveletek</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of properties; track p.id) {
+            <tr>
+              <td>
+                <img
+                  class="thumb"
+                  [src]="p.imageUrl || 'https://placehold.co/90x60?text=Nincs+kép'"
+                  [alt]="p.name"
+                />
+              </td>
+              <td style="font-weight: 600;">{{ p.name }}</td>
+              <td>{{ p.location }}</td>
+              <td>
+                <span class="badge">{{ getCategoryLabel(p.category) }}</span>
+              </td>
+              <td class="actions-cell">
+                <a [routerLink]="['/properties', p.id, 'edit']" class="btn">Szerkesztés</a>
+                <button type="button" class="btn btn-danger" (click)="onDelete(p)">Törlés</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
